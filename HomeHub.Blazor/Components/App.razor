@@ -1,0 +1,51 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <base href="/"/>
+    @DxResourceManager.RegisterTheme(Themes.Fluent)
+    <link rel="stylesheet" href="app.css"/>
+    <link rel="stylesheet" href="HomeHub.Blazor.styles.css" />
+    @DxResourceManager.RegisterScripts()
+    <HeadOutlet @rendermode="InteractiveServer"/>
+</head>
+
+<body>
+    @if(PageRenderMode != null) {
+        <div class="loading-panel" style="height: 100%; width: 100%">
+            <div class="loader">
+                <span class="spinner"></span>
+                <span class="label">Loading...</span>
+            </div>
+        </div>
+        <script>
+            const observer = new MutationObserver((mutations) => {
+                const mutation = mutations.find(m => m.target.matches(".page"));
+                if(mutation && mutation.type == "childList") {
+                    observer.disconnect();
+                    document.querySelector(".loading-panel")?.remove();
+                }
+            });
+            observer.observe(document.body, {
+                childList: true,
+                subtree: true
+            });
+        </script>
+    }
+    <Routes @rendermode="InteractiveServer"/>
+    <script src="_framework/blazor.web.js"></script>
+</body>
+
+</html>
+
+@code {
+
+    [CascadingParameter]
+    private HttpContext HttpContext { get; set; } = default!;
+
+    private IComponentRenderMode? PageRenderMode =>
+        HttpContext.AcceptsInteractiveRouting() ? InteractiveServer : null;
+
+}

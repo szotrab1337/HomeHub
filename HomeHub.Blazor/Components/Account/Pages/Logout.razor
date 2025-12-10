@@ -1,0 +1,49 @@
+﻿@page "/Account/Logout"
+@using HomeHub.Application.Interfaces
+
+@inject IAuthenticationService AuthService
+@inject NavigationManager Navigation
+@inject ILogger<Logout> Logger
+
+<PageTitle>Wylogowanie</PageTitle>
+
+<div class="text-center">
+    <p>Wylogowywanie...</p>
+</div>
+
+@code {
+
+    [CascadingParameter]
+    private HttpContext? HttpContext { get; set; }
+
+    [SupplyParameterFromQuery]
+    private string? ReturnUrl { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (HttpContext is null)
+        {
+            Logger.LogWarning("Logout attempt without HttpContext");
+
+            Navigation.NavigateTo("/Account/Login", true);
+
+            return;
+        }
+
+        try
+        {
+            await AuthService.LogoutAsync();
+
+            var redirectUrl = string.IsNullOrEmpty(ReturnUrl) ? "/" : ReturnUrl;
+
+            Navigation.NavigateTo(redirectUrl, true);
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Error during logout");
+
+            Navigation.NavigateTo("/", true);
+        }
+    }
+
+}

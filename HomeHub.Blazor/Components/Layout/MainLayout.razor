@@ -3,7 +3,7 @@
 <div class="page">
     <header class="header">
         <div class="content header-content">
-            @* <AuthorizeView Context="authorizeContext"> *@
+            <AuthorizeView Context="authorizeContext">
                 @{
                     // var userName = authorizeContext.User.Claims.FirstOrDefault(c => c.Type == ClaimTypes.Name)?.Value;
                     // var email = authorizeContext.User.Claims.FirstOrDefault(c => c.Type == ClaimTypes.Email)?.Value;
@@ -14,8 +14,7 @@
                 @*         <AccountManager DisplayName="@userName" Email="@email" AvatarSrc="images/users/01.png" /> *@
                 @*     </BodyContentTemplate> *@
                 @* </DxDropDown> *@
-            @* </AuthorizeView> *@
-            <DxToolbar CssClass="toolbar" ItemRenderStyleMode="ToolbarRenderStyleMode.Plain">
+                <DxToolbar CssClass="toolbar" ItemRenderStyleMode="ToolbarRenderStyleMode.Plain">
                     <Items>
                         <DxToolbarItem IconCssClass="hamburger-icon icon medium-icon"
                                        Click="@(() => IsSideMenuOpen = !IsSideMenuOpen)"
@@ -76,6 +75,7 @@
                         @* </DxToolbarItem> *@
                     </Items>
                 </DxToolbar>
+            </AuthorizeView>
         </div>
     </header>
     <main class="main">

@@ -1,5 +1,7 @@
 ﻿using System.Security.Claims;
 using HomeHub.Application.Dtos;
+using HomeHub.Application.Dtos.Authentication;
+using HomeHub.Application.Dtos.Users;
 using HomeHub.Application.Interfaces;
 using HomeHub.Infrastructure.Authorization;
 using Microsoft.AspNetCore.Identity;
@@ -68,32 +70,36 @@ namespace HomeHub.Infrastructure.Services
             _logger.LogInformation("User logged out.");
         }
 
-        public async Task<RegisterResult> RegisterAsync(RegisterRequest request)
+        public async Task<RegisterResult> RegisterAsync(
+            string userName,
+            string password,
+            string name,
+            string surname)
         {
             // Check if UserName is already taken
-            var existingUser = await _userManager.FindByNameAsync(request.UserName);
+            var existingUser = await _userManager.FindByNameAsync(userName);
             if (existingUser is not null)
             {
-                _logger.LogWarning("Registration attempt with existing username: {UserName}", request.UserName);
+                _logger.LogWarning("Registration attempt with existing username: {UserName}", userName);
                 return new RegisterResult(false, "Użytkownik o podanej nazwie już istnieje");
             }
 
             // Create a new user
             var user = new ApplicationUser
             {
-                Name = request.Name,
-                Surname = request.Surname
+                Name = name,
+                Surname = surname
             };
 
             // Set UserName
-            await _userStore.SetUserNameAsync(user, request.UserName, CancellationToken.None);
+            await _userStore.SetUserNameAsync(user, userName, CancellationToken.None);
 
             // Create a new user
-            var result = await _userManager.CreateAsync(user, request.Password);
+            var result = await _userManager.CreateAsync(user, password);
 
             if (result.Succeeded)
             {
-                _logger.LogInformation("User {UserName} created successfully.", request.UserName);
+                _logger.LogInformation("User {UserName} created successfully.", userName);
 
                 // TODO: Tutaj trzeba dodać przypisywanie ról/claimów
                 // await _userManager.AddToRoleAsync(user, "User");
@@ -105,7 +111,7 @@ namespace HomeHub.Infrastructure.Services
             // Register failed
             var errors = result.Errors.Select(e => e.Description).ToList();
             _logger.LogWarning("Registration failed for {UserName}: {Errors}",
-                request.UserName, string.Join(", ", errors));
+                userName, string.Join(", ", errors));
 
             return new RegisterResult(false, "Nie udało się utworzyć konta", errors);
         }

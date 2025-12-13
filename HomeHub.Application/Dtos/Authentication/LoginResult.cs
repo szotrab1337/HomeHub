@@ -1,4 +1,4 @@
-﻿namespace HomeHub.Application.Dtos
+﻿namespace HomeHub.Application.Dtos.Authentication
 {
     public record LoginResult(
         bool Success,

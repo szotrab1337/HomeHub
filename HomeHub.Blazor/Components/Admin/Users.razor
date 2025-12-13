@@ -1,0 +1,114 @@
+﻿@page "/Admin/Users"
+@using HomeHub.Application.Dtos.Users
+@using HomeHub.Application.Interfaces
+@using HomeHub.Blazor.Components.Shared
+@using Microsoft.AspNetCore.Authorization
+@implements IDisposable
+
+@attribute [Authorize]
+
+@inject IUserManagementService UserManagementService
+
+<div class="content-root">
+    <div class="card toolbar">
+        <DxToolbar Title="Użytkownicy" ItemRenderStyleMode="ToolbarRenderStyleMode.Plain">
+            @* <DxToolbarItem Text="@StatusFilterValue" RenderStyleMode="ToolbarItemRenderStyleMode.Plain"> *@
+            @*     <Items> *@
+            @*         <DxToolbarItem Text="All" Click="FilterByStatus" /> *@
+            @*         @foreach(var status in Statuses) { *@
+            @*             <DxToolbarItem Text="@status" Click="FilterByStatus" /> *@
+            @*         } *@
+            @*     </Items> *@
+            @* </DxToolbarItem> *@
+            @* <DxToolbarItem Text="Add Contact" Click="OnAddContactClick" Alignment="ToolbarItemAlignment.Right" IconCssClass="add-icon icon medium-icon" /> *@
+            @* <DxToolbarItem Tooltip="Column Chooser" Alignment="ToolbarItemAlignment.Right" Click="OnColumnChooserItemClick" IconCssClass="column-chooser-icon icon medium-icon" /> *@
+            @* <DxToolbarItem Text="Export" Alignment="ToolbarItemAlignment.Right" IconCssClass="export-icon icon medium-icon"> *@
+            @*     <Items> *@
+            @*         <DxToolbarItem Text="Export all data to Excel" Click="ExportAllDataToExcel" /> *@
+            @*         <DxToolbarItem Text="Export selected rows to Excel" Click="ExportSelectedRowsToExcel" /> *@
+            @*         <DxToolbarItem Text="Export all data to CSV" Click="ExportAllDataToCsv" /> *@
+            @*         <DxToolbarItem Text="Export selected rows to CSV" Click="ExportSelectedRowsDataToCsv" /> *@
+            @*         <DxToolbarItem Text="Export all data to PDF" Click="ExportAllDataToPdf" /> *@
+            @*         <DxToolbarItem Text="Export selected rows to PDF" Click="ExportSelectedRowsDataToPdf" /> *@
+            @*     </Items> *@
+            @* </DxToolbarItem> *@
+            @* <DxToolbarItem Alignment="ToolbarItemAlignment.Right" CssClass="search-textbox-item" Tooltip="Search"> *@
+            @*     <Template Context="SearchContext"> *@
+            @*         <div class="custom-item"> *@
+            @*             <DxSearchBox CssClass="search-textbox" *@
+            @*                          NullText="Search" *@
+            @*                          BindValueMode="BindValueMode.OnInput" *@
+            @*                          ClearButtonDisplayMode="DataEditorClearButtonDisplayMode.Auto" *@
+            @*                          @bind-Text=SearchText /> *@
+            @*         </div> *@
+            @*     </Template> *@
+            @* </DxToolbarItem> *@
+            <DxToolbarItem Tooltip="Refresh" BeginGroup="true" Click="@LoadGridDataAsync"
+                           Alignment="ToolbarItemAlignment.Right" IconCssClass="refresh-icon icon medium-icon"/>
+        </DxToolbar>
+    </div>
+    <div class="users-list-root">
+        <DxLoadingPanel Visible="@(!IsDataLoaded)"
+                        IsContentBlocked="true"
+                        IsContentVisible="false"
+                        IndicatorVisible="true"
+                        IndicatorAreaVisible="true"
+                        ZIndex="101"
+                        Text="Trwa ładowanie...">
+            <DxGrid @ref="Grid"
+                    Data="Data"
+                    KeyFieldName="Id"
+                    CssClass="contact-list"
+                    SearchText="@SearchText"
+                    EditMode="GridEditMode.PopupEditForm"
+                    PopupEditFormCssClass="pw-800"
+                    SkeletonRowsEnabled="true"
+                    ColumnResizeMode="GridColumnResizeMode.NextColumn"
+                    FilterMenuButtonDisplayMode="GridFilterMenuButtonDisplayMode.Always"
+                    TextWrapEnabled="false"
+                    FocusedRowEnabled="true"
+                    ShowAllRows="true"
+                    VirtualScrollingEnabled="true"
+                    HighlightRowOnHover="true">
+                <Columns>
+                    <DxGridSelectionColumn Width="1.5em"/>
+                    <DxGridDataColumn FieldName="Id" Width="Auto"/>
+                    <DxGridDataColumn FieldName="UserName" Caption="Nazwa użytkownika"/>
+                    <DxGridDataColumn FieldName="FullName" Caption="Imię i nazwisko"/>
+                    <DxGridDataColumn FieldName="IsActive" Caption="Status">
+                        <CellDisplayTemplate>
+                            <ElementStatus Value="@(Convert.ToBoolean(context.Value))"
+                                           Text="@(Convert.ToBoolean(context.Value) ? "Aktywny" : "Nieaktywny")"/>
+                        </CellDisplayTemplate>
+                    </DxGridDataColumn>
+                </Columns>
+            </DxGrid>
+        </DxLoadingPanel>
+    </div>
+</div>
+
+@code {
+
+    public IGrid? Grid { get; set; }
+    public List<UserDto>? Data { get; set; }
+    public bool IsDataLoaded { get; set; }
+    public string? SearchText { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadGridDataAsync();
+        await base.OnInitializedAsync();
+    }
+
+    async Task LoadGridDataAsync()
+    {
+        IsDataLoaded = false;
+        Data = await UserManagementService.GetAllUsersAsync();
+        IsDataLoaded = true;
+    }
+
+    public void Dispose()
+    {
+    }
+
+}

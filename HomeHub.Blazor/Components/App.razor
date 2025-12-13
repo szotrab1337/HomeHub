@@ -9,11 +9,13 @@
     <link rel="stylesheet" href="app.css"/>
     <link rel="stylesheet" href="HomeHub.Blazor.styles.css" />
     @DxResourceManager.RegisterScripts()
-    <HeadOutlet />
+    <link href="lib/boostrap/bootstrap.min.css" rel="stylesheet" />
+
+    <HeadOutlet @rendermode="InteractiveServer"/>
 </head>
 
 <body>
-    <Routes />
+    <Routes @rendermode="InteractiveServer"/>
     <script src="_framework/blazor.web.js"></script>
 </body>
 

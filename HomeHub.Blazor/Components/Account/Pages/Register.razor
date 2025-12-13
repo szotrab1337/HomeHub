@@ -1,6 +1,5 @@
 ﻿@page "/Account/Register"
 @using System.ComponentModel.DataAnnotations
-@using HomeHub.Application.Dtos
 @using HomeHub.Application.Interfaces
 
 @inject IAuthenticationService AuthenticationService
@@ -64,8 +63,12 @@
 
   private async Task RegisterUser()
   {
-    var request = new RegisterRequest(Input.UserName, Input.Password, Input.Name, Input.Surname);
-    var result = await AuthenticationService.RegisterAsync(request);
+    var result = await AuthenticationService.RegisterAsync(
+      Input.UserName,
+      Input.Password,
+      Input.Name,
+      Input.Surname
+    );
 
     if (result.Success)
     {

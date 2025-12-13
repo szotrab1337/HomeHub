@@ -19,6 +19,7 @@ namespace HomeHub.Infrastructure.Extensions
                 });
 
                 services.AddScoped<IAuthenticationService, AuthenticationService>();
+                services.AddScoped<IUserManagementService, UserManagementService>();
             }
         }
     }

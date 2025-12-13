@@ -1,4 +1,4 @@
-﻿namespace HomeHub.Application.Dtos
+﻿namespace HomeHub.Application.Dtos.Users
 {
     public record RegisterResult(
         bool Success,

@@ -132,7 +132,7 @@
                         @* @if (_currentUser?.Claims.Contains(Claims.CanViewUsers)) *@
                         @if (1 == 1)
                         {
-                            <MudDivider Class="my - 2" />
+                            <MudDivider Class="my-2" />
                             <MudMenuItem
                                 Icon="@Icons.Material.Filled.People"
                                 Href="/Admin/Users">
@@ -141,7 +141,7 @@
                         }
 
                         <MudDivider
-                            Class="my - 2" />
+                            Class="my-2" />
                         <MudMenuItem
                             Icon="@Icons.Material.Filled.Logout"
                             IconColor="Color.Error"
@@ -162,7 +162,8 @@
                 Elevation="2">
                 <NavMenu />
             </MudDrawer>
-            <MudMainContent Class="mt-16 pa-4">
+            <MudMainContent>
+                <AppBreadcrumbs />
                 @Body
             </MudMainContent>
         </Authorized>

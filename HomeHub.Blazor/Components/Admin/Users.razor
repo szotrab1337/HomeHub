@@ -8,52 +8,86 @@
 
 @inject IUserManagementService UserManagementService
 
-<MudContainer MaxWidth="MaxWidth.False" Class="py-3">
-    <PageHeader Title="Lista użytkowników" Subtitle="Test opisu">
+<MudContainer
+    MaxWidth="MaxWidth.Large"
+    Class="">
+    <PageHeader
+        Title="Lista użytkowników">
         <Actions>
-            <MudButton Variant="Variant.Filled"
-                       Color="Color.Primary"
-                       StartIcon="@Icons.Material.Filled.Add"
-                       Disabled="@(!IsDataLoaded)">
+            <MudButton
+                Variant="Variant.Filled"
+                Color="Color.Primary"
+                StartIcon="@Icons.Material.Filled.Add"
+                Disabled="@(!IsDataLoaded)">
                 Dodaj
-            </MudButton>
-
-            <MudButton Variant="Variant.Outlined"
-                       Color="Color.Secondary"
-                       StartIcon="@Icons.Material.Filled.FileDownload"
-                       Disabled="@(!IsDataLoaded)">
-                Eksportuj
             </MudButton>
         </Actions>
     </PageHeader>
 
     @if (!IsDataLoaded)
     {
-        <MudProgressLinear Indeterminate="true" Class="mb-3" />
+        <MudProgressLinear
+            Indeterminate="true"
+            Class="mb-3" />
     }
 
-    <MudPaper Class="p-3 " Elevation="4">
-        <MudDataGrid T="UserDto"
-                     Items="@Data"
-                     Loading="@(!IsDataLoaded)"
-                     Bordered="true"
-                     Elevation="0"
-                     Dense="true"
-                     Hover="true">
+    <MudPaper
+        Class="p-3 "
+        Elevation="3">
+        <MudDataGrid
+            T="UserDto"
+            Items="@UsersList"
+            Loading="@(!IsDataLoaded)"
+            Bordered="true"
+            Elevation="0"
+            ColumnsPanelReordering="true"
+            DragDropColumnReordering="true"
+            SortMode="SortMode.Multiple"
+            ShowMenuIcon="true"
+            Hideable="true"
+            Filterable="true"
+            QuickFilter="@QuickFilter"
+            Groupable="true"
+            Dense="true"
+            Hover="true">
+            <ToolBarContent>
+                <MudTextField
+                    Style="max-width: 300px;"
+                    @bind-Value="_searchString"
+                    Placeholder="Wyszukaj..."
+                    Adornment="Adornment.Start"
+                    Immediate="true"
+                    AdornmentIcon="@Icons.Material.Filled.Search"
+                    IconSize="Size.Medium"
+                    Class="mt-0"></MudTextField>
+            </ToolBarContent>
             <Columns>
-                <PropertyColumn Property="x => x.Id" Title="Id" />
-                <PropertyColumn Property="x => x.UserName" Title="Nazwa użytkownika" />
-                <PropertyColumn Property="x => x.FullName" Title="Imię i nazwisko" />
-                <TemplateColumn Title="Status">
+                <PropertyColumn
+                    Property="x => x.Id"
+                    Title="Id" />
+                <PropertyColumn
+                    Property="x => x.UserName"
+                    Title="Nazwa użytkownika" />
+                <PropertyColumn
+                    Property="x => x.FullName"
+                    Title="Imię i nazwisko" />
+                <TemplateColumn Title="Status" GroupBy="x => x.IsActive">
                     <CellTemplate>
-                        <MudChip T="string"
-                                 Color="@(context.Item.IsActive ? Color.Success : Color.Error)"
-                                 Size="Size.Small">
+                        <MudChip
+                            T="string"
+                            Color="@(context.Item.IsActive ? Color.Success : Color.Error)"
+                            Size="Size.Small">
                             @(context.Item.IsActive ? "Aktywny" : "Nieaktywny")
                         </MudChip>
                     </CellTemplate>
                 </TemplateColumn>
             </Columns>
+            <PagerContent>
+                <MudDataGridPager
+                    T="UserDto"
+                    AllItemsText="Pokaż wszystkie"
+                    RowsPerPageString="Ilość wierszy na stronie:" />
+            </PagerContent>
         </MudDataGrid>
     </MudPaper>
 </MudContainer>
@@ -61,9 +95,11 @@
 @code {
 
     public IGrid? Grid { get; set; }
-    public List<UserDto>? Data { get; set; }
+    public List<UserDto>? UsersList { get; set; }
     public bool IsDataLoaded { get; set; }
     public string? SearchText { get; set; }
+
+    private string _searchString = string.Empty;
 
     protected override async Task OnInitializedAsync()
     {
@@ -71,10 +107,38 @@
         await base.OnInitializedAsync();
     }
 
+    private Func<UserDto, bool> QuickFilter => x =>
+    {
+        if (string.IsNullOrWhiteSpace(_searchString))
+        {
+            return true;
+        }
+
+        if (x.Id.ToString().Contains(_searchString, StringComparison.OrdinalIgnoreCase))
+        {
+            return true;
+        }
+
+        if (x.UserName.Contains(_searchString, StringComparison.OrdinalIgnoreCase))
+        {
+            return true;
+        }
+
+        if (x.Name.Contains(_searchString, StringComparison.OrdinalIgnoreCase))
+        {
+            return true;
+        }
+
+        if (x.Surname.Contains(_searchString, StringComparison.OrdinalIgnoreCase))
+            return true;
+
+        return false;
+    };
+
     async Task LoadGridDataAsync()
     {
         IsDataLoaded = false;
-        Data = await UserManagementService.GetAllUsersAsync();
+        UsersList = await UserManagementService.GetAllUsersAsync();
         IsDataLoaded = true;
     }
 

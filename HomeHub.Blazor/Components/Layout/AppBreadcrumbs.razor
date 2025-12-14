@@ -1,0 +1,71 @@
+﻿@inject NavigationManager Nav
+
+<MudBreadcrumbs
+    Items="@_items"
+    SeparatorIcon="@Icons.Material.Filled.ChevronRight" />
+
+@code {
+    private readonly List<BreadcrumbItem> _items = [];
+
+    private static readonly Dictionary<string, BreadcrumbItem> Breadcrumbs = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["/"] = new BreadcrumbItem("Strona główna", "/"),
+        ["/admin"] = new BreadcrumbItem("Administracja", null, true),
+        ["/admin/users"] = new BreadcrumbItem("Użytkownicy", "/admin/users")
+    };
+
+    protected override void OnInitialized()
+    {
+        Build();
+        Nav.LocationChanged += (_, _) => Build();
+    }
+
+    private void Build()
+    {
+        _items.Clear();
+
+        var relative = "/" + Nav.ToBaseRelativePath(Nav.Uri)
+            .TrimEnd('/');
+
+        if (relative == "/")
+        {
+            Add("/");
+            StateHasChanged();
+            return;
+        }
+
+        var segments = relative
+            .Split('/', StringSplitOptions.RemoveEmptyEntries);
+
+        var current = "";
+
+        Add("/");
+
+        foreach (var segment in segments)
+        {
+            current += "/" + segment;
+
+            Add(current);
+        }
+
+        StateHasChanged();
+    }
+
+    private void Add(string path)
+    {
+        if (Breadcrumbs.TryGetValue(path, out var cfg))
+        {
+            _items.Add(cfg);
+        }
+        else
+        {
+            _items.Add(new BreadcrumbItem(
+                path.Split('/').Last()
+                    .Replace("-", " ")
+                    .ToUpperInvariant(),
+                path
+            ));
+        }
+    }
+
+}

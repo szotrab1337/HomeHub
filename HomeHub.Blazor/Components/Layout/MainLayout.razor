@@ -163,7 +163,10 @@
                 <NavMenu />
             </MudDrawer>
             <MudMainContent>
-                <AppBreadcrumbs />
+                @if (_showBreadcrumbs)
+                {
+                    <AppBreadcrumbs />
+                }
                 @Body
             </MudMainContent>
         </Authorized>
@@ -188,6 +191,7 @@
     private bool _drawerOpen = true;
     private MudTheme? _theme;
     private CurrentUser? _currentUser;
+    private bool _showBreadcrumbs;
 
     protected override async Task OnInitializedAsync()
     {
@@ -218,6 +222,15 @@
             });
 
         NavigationManager.NavigateTo(url, true);
+    }
+
+    protected override void OnParametersSet()
+    {
+        var relative = "/" + NavigationManager
+            .ToBaseRelativePath(NavigationManager.Uri)
+            .TrimEnd('/');
+
+        _showBreadcrumbs = relative != "/";
     }
 
 }

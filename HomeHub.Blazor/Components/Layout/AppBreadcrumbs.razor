@@ -1,8 +1,7 @@
-﻿@inject NavigationManager Nav
+﻿@inject NavigationManager NavigationManager
 
 <MudBreadcrumbs
-    Items="@_items"
-    SeparatorIcon="@Icons.Material.Filled.ChevronRight" />
+    Items="@_items"/>
 
 @code {
     private readonly List<BreadcrumbItem> _items = [];
@@ -17,14 +16,14 @@
     protected override void OnInitialized()
     {
         Build();
-        Nav.LocationChanged += (_, _) => Build();
+        NavigationManager.LocationChanged += (_, _) => Build();
     }
 
     private void Build()
     {
         _items.Clear();
 
-        var relative = "/" + Nav.ToBaseRelativePath(Nav.Uri)
+        var relative = "/" + NavigationManager.ToBaseRelativePath(NavigationManager.Uri)
             .TrimEnd('/');
 
         if (relative == "/")

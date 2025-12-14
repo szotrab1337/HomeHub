@@ -5,6 +5,8 @@ using HomeHub.Infrastructure.Extensions;
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.Logging.AddLogger(builder.Configuration);
+
 builder.Services.AddBlazor();
 builder.Services.AddInfrastructure(builder.Configuration);
 

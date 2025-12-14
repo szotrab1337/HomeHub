@@ -1,0 +1,201 @@
+﻿/* ================================================
+   Unified Theme - DevExpress + MudBlazor
+   Overrides DevExpress variables
+   ================================================ */
+
+:root {
+    /* ===== PRIMARY COLOR (Purple #7e6fff) ===== */
+    --dxds-primary-170: #0d0a1f;
+    --dxds-primary-160: #1a1434;
+    --dxds-primary-150: #271e4a;
+    --dxds-primary-140: #342861;
+    --dxds-primary-130: #423278;
+    --dxds-primary-120: #503c91;
+    --dxds-primary-110: #5e46aa;
+    --dxds-primary-100: #6c50c3;
+    --dxds-primary-90: #7e6fff;
+    --dxds-primary-80: #8f82ff;
+    --dxds-primary-70: #a095ff;
+    --dxds-primary-60: #b1a8ff;
+    --dxds-primary-50: #c2bbff;
+    --dxds-primary-40: #d3ceff;
+    --dxds-primary-30: #e4e1ff;
+    --dxds-primary-20: #f0eeff;
+    --dxds-primary-10: #f9f8ff;
+
+    /* ===== BACKGROUNDS ===== */
+    --dxds-neutral-250: #1a1a27;  /* Background */
+    --dxds-neutral-240: #1e1e2d;  /* Surface */
+    --dxds-neutral-230: #1e1e2d;  /* BackgroundGray */
+    --dxds-neutral-220: #2a2833;  /* GrayLight */
+    --dxds-neutral-210: #292838;  /* Divider */
+    --dxds-neutral-200: #33323e;  /* LinesDefault */
+    --dxds-neutral-190: #3f3e4a;
+    --dxds-neutral-180: #4b4a56;
+    --dxds-neutral-170: #575662;
+    --dxds-neutral-160: #63626e;
+
+    /* ===== TEXT COLORS ===== */
+    --dxds-neutral-150: #6f6e7a;
+    --dxds-neutral-140: #7b7a86;
+    --dxds-neutral-130: #878692;
+    --dxds-neutral-120: #92929f;  /* TextSecondary, AppbarText */
+    --dxds-neutral-110: #9e9eab;
+    --dxds-neutral-100: #aaaab7;
+    --dxds-neutral-90: #b2b0bf;   /* TextPrimary */
+    --dxds-neutral-80: #bebcc3;
+    --dxds-neutral-70: #cac8cf;
+    --dxds-neutral-60: #d6d4db;
+    --dxds-neutral-50: #e2e0e7;
+    --dxds-neutral-40: #eeecf3;
+    --dxds-neutral-30: #f5f3fa;
+    --dxds-neutral-20: #fafafe;
+    --dxds-neutral-10: #ffffff;
+
+    /* ===== SECONDARY (same as neutral for consistency) ===== */
+    --dxds-secondary-250: #1a1a27;
+    --dxds-secondary-240: #1e1e2d;
+    --dxds-secondary-230: #151521;
+    --dxds-secondary-220: #2a2833;
+    --dxds-secondary-210: #292838;
+    --dxds-secondary-200: #33323e;
+    --dxds-secondary-120: #92929f;
+    --dxds-secondary-90: #b2b0bf;
+
+    /* ===== INFO (Blue #4a86ff) ===== */
+    --dxds-info-170: #080f20;
+    --dxds-info-160: #0f1d3e;
+    --dxds-info-150: #172c5c;
+    --dxds-info-140: #1f3b7a;
+    --dxds-info-130: #274a98;
+    --dxds-info-120: #3059b6;
+    --dxds-info-110: #3968d4;
+    --dxds-info-100: #4177f2;
+    --dxds-info-90: #4a86ff;
+    --dxds-info-80: #6498ff;
+    --dxds-info-70: #7eaaff;
+    --dxds-info-60: #98bcff;
+    --dxds-info-50: #b2ceff;
+    --dxds-info-40: #cce0ff;
+    --dxds-info-30: #e6f2ff;
+    --dxds-info-20: #f2f8ff;
+    --dxds-info-10: #f9fcff;
+
+    /* ===== SUCCESS (Green #3dcb6c) ===== */
+    --dxds-success-170: #071a0f;
+    --dxds-success-160: #0e331e;
+    --dxds-success-150: #154d2d;
+    --dxds-success-140: #1c663c;
+    --dxds-success-130: #23804b;
+    --dxds-success-120: #2a995a;
+    --dxds-success-110: #31b269;
+    --dxds-success-100: #38cb78;
+    --dxds-success-90: #3dcb6c;
+    --dxds-success-80: #5dd589;
+    --dxds-success-70: #7ddfa6;
+    --dxds-success-60: #9de9c3;
+    --dxds-success-50: #bdf3e0;
+    --dxds-success-40: #d7f7ec;
+    --dxds-success-30: #e8fbf4;
+    --dxds-success-20: #f4fdf9;
+    --dxds-success-10: #fafffe;
+
+    /* ===== WARNING (Orange #ffb545) ===== */
+    --dxds-warning-170: #201508;
+    --dxds-warning-160: #3e2a0f;
+    --dxds-warning-150: #5c3f17;
+    --dxds-warning-140: #7a541f;
+    --dxds-warning-130: #986927;
+    --dxds-warning-120: #b67e30;
+    --dxds-warning-110: #d49339;
+    --dxds-warning-100: #f2a841;
+    --dxds-warning-90: #ffb545;
+    --dxds-warning-80: #ffc164;
+    --dxds-warning-70: #ffcd83;
+    --dxds-warning-60: #ffd9a2;
+    --dxds-warning-50: #ffe5c1;
+    --dxds-warning-40: #fff1e0;
+    --dxds-warning-30: #fff7ed;
+    --dxds-warning-20: #fffbf6;
+    --dxds-warning-10: #fffdfa;
+
+    /* ===== ERROR/DANGER (Red #ff3f5f) ===== */
+    --dxds-danger-170: #200509;
+    --dxds-danger-160: #3e0a12;
+    --dxds-danger-150: #5c0f1b;
+    --dxds-danger-140: #7a1424;
+    --dxds-danger-130: #98192d;
+    --dxds-danger-120: #b61e36;
+    --dxds-danger-110: #d4233f;
+    --dxds-danger-100: #f22848;
+    --dxds-danger-90: #ff3f5f;
+    --dxds-danger-80: #ff5d7b;
+    --dxds-danger-70: #ff7b97;
+    --dxds-danger-60: #ff99b3;
+    --dxds-danger-50: #ffb7cf;
+    --dxds-danger-40: #ffd5eb;
+    --dxds-danger-30: #ffe9f2;
+    --dxds-danger-20: #fff4f8;
+    --dxds-danger-10: #fffafc;
+}
+
+/* ================================================
+   MudBlazor CSS Variables Override
+   ================================================ */
+
+:root {
+    --palette-primary: #7e6fff;
+    --palette-primary-text: #ffffff;
+    --palette-surface: #1e1e2d;
+    --palette-text-primary: #b2b0bf;
+    --palette-appbar-background: rgba(26, 26, 39, 0.8);
+    --palette-drawer-background: #1a1a27;
+}
+
+/* ================================================
+   Additional Harmonization
+   ================================================ */
+
+/* DevExpress Components - use MudBlazor colors */
+.dxbl-btn-primary {
+    background-color: var(--palette-primary) !important;
+    color: var(--palette-primary-text) !important;
+}
+
+.dxbl-grid {
+    background-color: var(--palette-surface) !important;
+    color: var(--palette-text-primary) !important;
+}
+
+/* MudBlazor Components - ensure consistency */
+.mud-paper {
+    background-color: var(--palette-surface);
+}
+
+.mud-drawer {
+    background-color: var(--palette-drawer-background);
+}
+
+.mud-appbar {
+    background-color: var(--palette-appbar-background);
+    backdrop-filter: blur(10px);
+}
+
+/* Scrollbars - unified style */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--dxds-neutral-240);
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--dxds-neutral-180);
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--dxds-neutral-160);
+}

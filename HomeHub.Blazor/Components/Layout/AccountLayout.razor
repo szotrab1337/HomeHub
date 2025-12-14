@@ -1,38 +1,71 @@
-﻿@inherits LayoutComponentBase
+﻿@using HomeHub.Blazor.Theme
+@inherits LayoutComponentBase
 
 @inject NavigationManager NavigationManager
 
-@if (HttpContext is null) {
-    <p>Loading...</p>
-} else {
-    <DxStackLayout Orientation="Orientation.Vertical" CssClass="w-100">
-        <Items>
-            <DxStackLayoutItem Length="auto">
-                <Template>
-                    <div class="demo-title">
-                        <div class="demo-title-text">Home Hub</div>
-                    </div>
-                </Template>
-            </DxStackLayoutItem>
-            <DxStackLayoutItem Length="1fr">
-                <Template>
-                    @Body
-                </Template>
-            </DxStackLayoutItem>
-        </Items>
-    </DxStackLayout>
-}
+<MudThemeProvider
+    Theme="@_theme"
+    IsDarkMode="true" />
+
+<MudLayout>
+    <MudContainer
+        MaxWidth="MaxWidth.Small"
+        Class="d-flex align-center justify-center"
+        Style="min-height:100vh">
+
+        <MudPaper
+            Elevation="8"
+            Class="pa-6"
+            Style="width:100%; max-width:420px;">
+
+            <MudStack Spacing="3">
+
+                <MudText
+                    Typo="Typo.h4"
+                    Class="mb-1"
+                    Align="Align.Center">
+                    HomeHub
+                </MudText>
+
+                <MudDivider Class="border-light" />
+
+                @Body
+
+            </MudStack>
+
+        </MudPaper>
+
+    </MudContainer>
+</MudLayout>
 
 @code {
+
     [CascadingParameter]
     private HttpContext? HttpContext { get; set; }
 
-    protected override void OnParametersSet() {
-        if (HttpContext is null) {
+    private MudTheme? _theme;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await base.OnInitializedAsync();
+
+        _theme = new MudTheme
+        {
+            PaletteLight = AppTheme.LightPalette,
+            PaletteDark = AppTheme.DarkPalette,
+            LayoutProperties = new LayoutProperties()
+        };
+    }
+
+    protected override void OnParametersSet()
+    {
+        if (HttpContext is null)
+        {
             // If this code runs, we're currently rendering in interactive mode, so there is no HttpContext.
-            // The identity pages need to set cookies, so they require an HttpContext. To achieve this we
+            // The identity pages need to set cookies, so they require an HttpContext. To achieve this, we
             // must transition back from interactive mode to a server-rendered page.
-            NavigationManager.Refresh(forceReload: true);
+            NavigationManager.Refresh(true);
         }
     }
+
 }

@@ -1,5 +1,4 @@
 ﻿using System.Security.Claims;
-using HomeHub.Application.Dtos;
 using HomeHub.Application.Dtos.Authentication;
 using HomeHub.Application.Dtos.Users;
 using HomeHub.Application.Interfaces;

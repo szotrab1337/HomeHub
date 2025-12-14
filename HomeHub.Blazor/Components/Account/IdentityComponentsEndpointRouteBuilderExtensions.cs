@@ -10,7 +10,7 @@ namespace HomeHub.Blazor.Components.Account
         {
             ArgumentNullException.ThrowIfNull(endpoints);
 
-            var accountGroup = endpoints.MapGroup("/Account");
+            var accountGroup = endpoints.MapGroup("Account");
 
             accountGroup.MapPost("/Logout", async (
                     HttpContext context,

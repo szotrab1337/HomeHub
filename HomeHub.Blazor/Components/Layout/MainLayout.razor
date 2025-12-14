@@ -1,148 +1,222 @@
-﻿@inherits LayoutComponentBase
+﻿@using HomeHub.Application.Interfaces
+@using HomeHub.Application.Models
+@using HomeHub.Blazor.Components.Account.Shared
+@using HomeHub.Blazor.Theme
+@inherits LayoutComponentBase
 
-<div class="page">
-    <header class="header">
-        <div class="content header-content">
-            <AuthorizeView Context="authorizeContext">
-                @{
-                    // var userName = authorizeContext.User.Claims.FirstOrDefault(c => c.Type == ClaimTypes.Name)?.Value;
-                    // var email = authorizeContext.User.Claims.FirstOrDefault(c => c.Type == ClaimTypes.Email)?.Value;
-                }
-                
-                @* <DxDropDown PositionTarget=":not(div).current-user-item:not([style*='display: none'])" @bind-IsOpen="@ShowUserInfo" PositionMode="DropDownPositionMode.Bottom"> *@
-                @*     <BodyContentTemplate> *@
-                @*         <AccountManager DisplayName="@userName" Email="@email" AvatarSrc="images/users/01.png" /> *@
-                @*     </BodyContentTemplate> *@
-                @* </DxDropDown> *@
-                <DxToolbar CssClass="toolbar" ItemRenderStyleMode="ToolbarRenderStyleMode.Plain">
-                    <Items>
-                        <DxToolbarItem IconCssClass="hamburger-icon icon medium-icon"
-                                       Click="@(() => IsSideMenuOpen = !IsSideMenuOpen)"
-                                       Tooltip="Hide or show side menu" />
-                        <DxToolbarItem>
-                            <Template>
-                                <div class="custom-item">
-                                    <span class="title">Blazor Showcase Demo</span>
+@inject ICurrentUserService CurrentUserService
+@inject NavigationManager NavigationManager
+
+<MudThemeProvider
+    Theme="@_theme"
+    IsDarkMode="true" />
+<MudPopoverProvider />
+<MudDialogProvider />
+<MudSnackbarProvider />
+<MudLayout>
+    <AuthorizeView Context="authorizeContext">
+        <Authorized>
+            <MudAppBar Elevation="1">
+                <MudIconButton
+                    Icon="@Icons.Material.Filled.Menu"
+                    Color="Color.Inherit"
+                    Edge="Edge.Start"
+                    OnClick="@(() => DrawerToggle())" />
+                <MudText
+                    Typo="Typo.h5"
+                    Class="ml-3">HomeHub
+                </MudText>
+                <MudSpacer />
+                <MudMenu
+                    AnchorOrigin="Origin.BottomRight"
+                    TransformOrigin="Origin.TopRight"
+                    Dense="true">
+                    <ActivatorContent>
+                        <MudChip
+                            T="string"
+                            Icon="@Icons.Material.Filled.AccountCircle"
+                            Color="Color.Primary"
+                            Variant="Variant.Outlined"
+                            Size="Size.Medium"
+                            Style="cursor: pointer;">
+                            @_currentUser?.FullName
+                        </MudChip>
+                    </ActivatorContent>
+                    <ChildContent>
+                        <MudCard
+                            Elevation="0"
+                            Style="min-width:300px;">
+                            <MudCardContent Class="pb-2">
+                                <div class="d-flex align-center mb-3">
+                                    <MudAvatar
+                                        Color="Color.Primary"
+                                        Size="Size.Large">
+                                        @_currentUser?.Initials
+                                    </MudAvatar>
+                                    <div class="ml-3">
+                                        <MudText
+                                            Typo="Typo.subtitle1">
+                                            <strong>
+                                                @_currentUser?.FullName
+                                            </strong>
+                                        </MudText>
+                                    </div>
                                 </div>
-                            </Template>
-                        </DxToolbarItem>
-                        @* <DxToolbarItem Alignment="ToolbarItemAlignment.Right" CssClass="search-textbox-item" Tooltip="Search"> *@
-                        @*     <Template> *@
-                        @*         <div class="custom-item"> *@
-                        @*             <DxSearchBox CssClass="search-textbox" *@
-                        @*                          NullText="Search" *@
-                        @*                          BindValueMode="BindValueMode.OnInput" *@
-                        @*                          ClearButtonDisplayMode="DataEditorClearButtonDisplayMode.Auto" *@
-                        @*                          @bind-Text=SearchManager.SearchText /> *@
-                        @*         </div> *@
-                        @*     </Template> *@
-                        @* </DxToolbarItem> *@
-                        @* <DxToolbarItem Alignment="ToolbarItemAlignment.Right" *@
-                        @*                Name="SizeMode" *@
-                        @*                Text="@(GetSizeModeDescriptor().Text)" *@
-                        @*                AdaptiveText="Size Mode" *@
-                        @*                Tooltip="Change the application size mode."> *@
-                        @*     <Items> *@
-                        @*         <DxToolbarItem Name="@(GetSizeModeDescriptor(SizeMode.Small).Name)" Click="OnSizeModeChanged" Text="@(GetSizeModeDescriptor(SizeMode.Small).Text)"></DxToolbarItem> *@
-                        @*         <DxToolbarItem Name="@(GetSizeModeDescriptor(SizeMode.Medium).Name)" Click="OnSizeModeChanged" Text="@(GetSizeModeDescriptor(SizeMode.Medium).Text)"></DxToolbarItem> *@
-                        @*         <DxToolbarItem Name="@(GetSizeModeDescriptor(SizeMode.Large).Name)" Click="OnSizeModeChanged" Text="@(GetSizeModeDescriptor(SizeMode.Large).Text)"></DxToolbarItem> *@
-                        @*     </Items> *@
-                        @* </DxToolbarItem> *@
-                        @* <DxToolbarItem Alignment="ToolbarItemAlignment.Right" *@
-                        @*                IconCssClass="@GetThemeSwitcherIconCssClasses()" *@
-                        @*                Click="OnThemeChanged" *@
-                        @*                AdaptiveText="Switch Theme" *@
-                        @*                Tooltip="Switch theme" /> *@
-                        @* <DxToolbarItem Alignment="ToolbarItemAlignment.Right" *@
-                        @*                IconCssClass="bell-icon icon medium-icon" *@
-                        @*                CssClass="@(NotificationCount > 0 ? "notification" : "")" *@
-                        @*                notification-count="@NotificationCount" *@
-                        @*                AdaptiveText="Notifications" *@
-                        @*                Tooltip="@($"Notifications. You have {NotificationCount} active notifications.")" /> *@
-                        @* <DxToolbarItem Alignment="ToolbarItemAlignment.Right" *@
-                        @*                CssClass="current-user-item" *@
-                        @*                Click="@(_ => ShowUserInfo = !ShowUserInfo)" *@
-                        @*                AdaptiveText="@userName" *@
-                        @*                Tooltip="Current user's information"> *@
-                        @*     <Template> *@
-                        @*         <div class="avatar-item"> *@
-                        @*             <UserAvatar Src="images/users/01.png" CssClass="avatar" AltText="@userName" /> *@
-                        @*             @if(context.HiddenToAdaptiveMenu) { *@
-                        @*                 <div class="avatar-label">@context.AdaptiveText</div> *@
-                        @*             } *@
-                        @*         </div> *@
-                        @*     </Template> *@
-                        @* </DxToolbarItem> *@
-                    </Items>
-                </DxToolbar>
-            </AuthorizeView>
-        </div>
-    </header>
-    <main class="main">
-        <div class="content main-content">
-            <DxLayoutBreakpoint DeviceSize="DeviceSize.XSmall | DeviceSize.Small | DeviceSize.Medium | DeviceSize.Large" IsActive="IsSmallScreen" IsActiveChanged="OnScreenSizeChanged" />
-            <DxDrawer CssClass="main-menu-drawer"
-                      @bind-IsOpen="IsSideMenuOpen"
-                      Mode="@SideMenuMode"
-                      Position="DrawerPosition.Left"
-                      ZIndex="102"
-                      PanelWidth="22rem">
-                <BodyTemplate>
-                    <DxTreeView AllowSelectNodes="true"
-                                SelectionChanged="@(e => CurrentModule = e.NodeInfo?.Text)"
-                                NodeExpandCollapseAction="TreeViewNodeExpandCollapseAction.NodeClick"
-                                AnimationType="LayoutAnimationType.Slide"
-                                ShowFilterPanel="true"
-                                TextWrapEnabled="true"
-                                FilterMode="NavigationFilterMode.Nodes"
-                                CssClass="main-menu">
-                        <Nodes>
-                            <DxTreeViewNode Text="CRM" AllowSelection="false" Expanded="true" IconCssClass="crm-icon icon medium-icon">
-                                <Nodes>
-                                    <DxTreeViewNode Text="Contact List" NavigateUrl="ContactList" />
-                                    <DxTreeViewNode Text="Contact Details" NavigateUrl="ContactDetails" />
-                                </Nodes>
-                            </DxTreeViewNode>
-                            <DxTreeViewNode Text="Planning" AllowSelection="false" Expanded="true" IconCssClass="planning-icon icon medium-icon">
-                                <Nodes>
-                                    <DxTreeViewNode Text="Task List" NavigateUrl="TaskList" />
-                                    <DxTreeViewNode Text="Scheduler" NavigateUrl="Scheduler" />
-                                </Nodes>
-                            </DxTreeViewNode>
-                            <DxTreeViewNode Text="Analytics" AllowSelection="false" Expanded="true" IconCssClass="analytics-icon icon medium-icon">
-                                <Nodes>
-                                    <DxTreeViewNode Text="Dashboard" NavigateUrl="Dashboard" />
-                                    <DxTreeViewNode Text="Sales Analysis" NavigateUrl="SalesAnalysis" />
-                                </Nodes>
-                            </DxTreeViewNode>
-                        </Nodes>
-                    </DxTreeView>
-                </BodyTemplate>
-                <TargetContent>
-                    <div class="module-content">
-                        @Body
-                    </div>
-                </TargetContent>
-            </DxDrawer>
-        </div>
+                                @* User Details *@
+                                <MudDivider Class="mb-2" />
+                                <div class="mb-2">
+                                    <MudText
+                                        Typo="Typo.caption"
+                                        Color="Color.Secondary">
+                                        ID użytkownika
+                                    </MudText>
+                                    <MudText Typo="Typo.body2">
+                                        #@_currentUser?.Id
+                                    </MudText>
+                                </div>
+                                <div class="mb-1">
+                                    <MudText
+                                        Typo="Typo.caption"
+                                        Color="Color.Secondary">
+                                        Login
+                                    </MudText>
+                                    <MudText Typo="Typo.body2">
+                                        @_currentUser?.UserName
+                                    </MudText>
+                                </div>
+                                @if (_currentUser?.Claims.Any() == true)
+                                {
+                                    <div class="mt-2">
+                                        <MudText
+                                            Typo="Typo.caption"
+                                            Color="Color.Secondary"
+                                            Class="mb-1">
+                                            Uprawnienia(@_currentUser.Claims.Count())
+                                        </MudText>
+                                        <MudChipSet T="string">
+                                            @foreach (var claim in _currentUser.Claims.Take(3))
+                                            {
+                                                <MudChip
+                                                    T="string"
+                                                    Size="Size.Small"
+                                                    Color="Color.Info">
+                                                    @claim
+                                                </MudChip>
+                                            }
 
-        <DxToastProvider MaxToastCount="2"
-                         HorizontalAlignment="HorizontalAlignment.Right"
-                         VerticalAlignment="VerticalEdge.Bottom"
-                         ShowCloseButton="true" />
-    </main>
+                                            @if (_currentUser.Claims.Count() > 3)
+                                            {
+                                                <MudChip
+                                                    T="string"
+                                                    Size="Size.Small"
+                                                    Color="Color.Default">
+                                                    +@(_currentUser.Claims.Count() - 3)
+                                                </MudChip>
+                                            }
+                                        </MudChipSet>
+                                    </div>
+                                }
+
+                            </MudCardContent>
+                        </MudCard>
+                        <MudDivider />
+                        <MudMenuItem
+                            Icon="@Icons.Material.Filled.Person"
+                            Href="/profile">
+                            Mój profil
+                        </MudMenuItem>
+                        <MudMenuItem
+                            Icon="@Icons.Material.Filled.Settings"
+                            Href="/settings">Ustawienia
+                        </MudMenuItem>
+                        @* @if (_currentUser?.Claims.Contains(Claims.CanViewUsers)) *@
+                        @if (1 == 1)
+                        {
+                            <MudDivider Class="my - 2" />
+                            <MudMenuItem
+                                Icon="@Icons.Material.Filled.People"
+                                Href="/Admin/Users">
+                                Zarządzanie użytkownikami
+                            </MudMenuItem>
+                        }
+
+                        <MudDivider
+                            Class="my - 2" />
+                        <MudMenuItem
+                            Icon="@Icons.Material.Filled.Logout"
+                            IconColor="Color.Error"
+                            OnClick="@OnLogoutClick">
+                            <MudText
+                                Color="Color.Error">
+                                Wyloguj
+                            </MudText>
+                        </MudMenuItem>
+                    </ChildContent>
+                </MudMenu>
+
+            </MudAppBar>
+            <MudDrawer
+                id="nav-drawer"
+                @bind-Open="_drawerOpen"
+                ClipMode="DrawerClipMode.Always"
+                Elevation="2">
+                <NavMenu />
+            </MudDrawer>
+            <MudMainContent Class="mt-16 pa-4">
+                @Body
+            </MudMainContent>
+        </Authorized>
+        <NotAuthorized>
+            <RedirectToLogin />
+        </NotAuthorized>
+    </AuthorizeView>
+</MudLayout>
+
+
+<div
+    id="blazor-error-ui"
+    data-nosnippet>
+    An unhandled error has occurred.
+    <a
+        href="."
+        class="reload">Reload</a>
+    <span class="dismiss">🗙</span>
 </div>
 
 @code {
-    bool IsSmallScreen { get; set; }
-    bool IsSideMenuOpen { get; set; } = true;
-    DrawerMode SideMenuMode { get; set; } = DrawerMode.Shrink;
-    string? CurrentModule { get; set; }
-    bool ShowUserInfo { get; set; }
-    
-    void OnScreenSizeChanged(bool isSmallScreen) {
-        IsSmallScreen = isSmallScreen;
-        IsSideMenuOpen = !IsSmallScreen;
-        SideMenuMode = IsSmallScreen ? DrawerMode.Overlap : DrawerMode.Shrink;
+    private bool _drawerOpen = true;
+    private MudTheme? _theme;
+    private CurrentUser? _currentUser;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await base.OnInitializedAsync();
+
+        _currentUser = await CurrentUserService.GetCurrentUser();
+
+        _theme = new MudTheme
+        {
+            PaletteLight = AppTheme.LightPalette,
+            PaletteDark = AppTheme.DarkPalette,
+            LayoutProperties = new LayoutProperties()
+        };
     }
+
+    private void DrawerToggle()
+    {
+        _drawerOpen = !_drawerOpen;
+    }
+
+    private void OnLogoutClick()
+    {
+        var currentUrl = NavigationManager.ToBaseRelativePath(NavigationManager.Uri);
+        var url = NavigationManager.GetUriWithQueryParameters("Account/Logout",
+            new Dictionary<string, object?>
+            {
+                ["ReturnUrl"] = currentUrl
+            });
+
+        NavigationManager.NavigateTo(url, true);
+    }
+
 }

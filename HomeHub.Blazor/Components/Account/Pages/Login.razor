@@ -7,36 +7,55 @@
 
 <PageTitle>Logowanie</PageTitle>
 
-<div class="block-content card">
-    <StatusMessage Message="@_errorMessage"/>
-    <EditForm Model="@Input" method="post" OnValidSubmit="LoginUser" FormName="login" Context="login">
-        <DataAnnotationsValidator/>
-        <DxFormLayout CaptionPosition="@CaptionPosition.Vertical">
-            <DxFormLayoutItem ColSpanMd="12">
-                <div class="title">
-                    <div class="title-text">Logowanie</div>
-                </div>
-            </DxFormLayoutItem>
-            <DxFormLayoutItem Caption="Nazwa użytkownika" ColSpanMd="12" BeginRow="true">
-                <InteractiveServerTextBox Name="Input.UserName" Value="@Input.UserName"
-                                          NullText="Wprowadź adres nazwę użytkownika"/>
-                <ValidationMessage class="text-danger" For="() => Input.UserName"/>
-            </DxFormLayoutItem>
-            <DxFormLayoutItem Caption="Hasło" ColSpanMd="12" BeginRow="true">
-                <InteractiveServerTextBox Name="Input.Password" Value="@Input.Password" Password="true"
-                                          NullText="Wprowadź hasło"/>
-                <ValidationMessage class="text-danger" For="() => Input.Password"/>
-            </DxFormLayoutItem>
-            <DxFormLayoutItem ColSpanMd="12" BeginRow="true">
-                <InteractiveServerCheckbox Name="Input.RememberMe" Value="@Input.RememberMe"
-                                           LabelText="Zapamiętaj mnie"/>
-            </DxFormLayoutItem>
-            <DxFormLayoutItem ColSpanMd="12" BeginRow="true">
-                <DxButton CssClass="w-100" SubmitFormOnClick="true" Text="Zaloguj"></DxButton>
-            </DxFormLayoutItem>
-        </DxFormLayout>
-    </EditForm>
-</div>
+<StatusMessage Message="@_errorMessage" />
+
+<EditForm
+    Model="@Input"
+    OnValidSubmit="LoginUser"
+    FormName="login">
+
+    <DataAnnotationsValidator />
+
+    <div
+        class="form-container"
+        style="max-width: 400px; margin: auto;">
+
+        <InteractiveServerTextBox
+            Name="Input.UserName"
+            Value="@Input.UserName"
+            Label="Nazwa użytkownika"
+            NullText="Wprowadź nazwę użytkownika" />
+        <ValidationMessage
+            For="() => Input.UserName"
+            class="text-danger" />
+
+        <InteractiveServerTextBox
+            Class="mt-5"
+            Name="Input.Password"
+            Value="@Input.Password"
+            Label="Hasło"
+            Password="true"
+            NullText="Wprowadź hasło" />
+        <ValidationMessage
+            For="() => Input.Password"
+            class="text-danger" />
+
+        <InteractiveServerCheckbox
+            Name="Input.RememberMe"
+            Class="mt-3"
+            InputId="RememberMe"
+            Value="@Input.RememberMe"
+            LabelText="Zapamiętaj mnie" />
+
+        <DxButton
+            SizeMode="SizeMode.Large"
+            CssClass="mt-3"
+            Style="width: 100%;"
+            SubmitFormOnClick="true"
+            Text="Zaloguj" />
+
+    </div>
+</EditForm>
 
 @code {
 
@@ -75,15 +94,12 @@
     private sealed class InputModel
     {
         [Required(ErrorMessage = "Nazwa użytkownika jest wymagana")]
-        [Display(Name = "Nazwa użytkownika")]
         public string UserName { get; set; } = "";
 
         [Required(ErrorMessage = "Hasło jest wymagane")]
         [DataType(DataType.Password)]
-        [Display(Name = "Hasło")]
         public string Password { get; set; } = "";
 
-        [Display(Name = "Zapamiętaj mnie")]
         public bool RememberMe { get; set; }
     }
 

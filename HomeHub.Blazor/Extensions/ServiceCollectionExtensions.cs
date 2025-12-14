@@ -2,6 +2,7 @@
 using HomeHub.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Identity;
+using MudBlazor.Services;
 using ApplicationUser = HomeHub.Infrastructure.Authorization.ApplicationUser;
 
 namespace HomeHub.Blazor.Extensions
@@ -12,6 +13,8 @@ namespace HomeHub.Blazor.Extensions
         {
             public void AddBlazor()
             {
+                services.AddMudServices();
+
                 services.AddRazorComponents()
                     .AddInteractiveServerComponents();
 

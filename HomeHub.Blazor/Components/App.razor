@@ -2,30 +2,52 @@
 <html lang="en">
 
 <head>
-    <meta charset="utf-8"/>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-    <base href="/"/>
-    @DxResourceManager.RegisterTheme(Themes.Fluent)
-    <link rel="stylesheet" href="app.css"/>
-    <link rel="stylesheet" href="HomeHub.Blazor.styles.css" />
-    @DxResourceManager.RegisterScripts()
-    <link href="lib/boostrap/bootstrap.min.css" rel="stylesheet" />
+    <meta charset="utf-8" />
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0" />
+    <base href="/" />
+    @DxResourceManager.RegisterTheme(Themes.Fluent.Clone(x =>
+    {
+        x.Name = "Fluent Dark";
+        x.UseBootstrapStyles = true;
+        x.Mode = ThemeMode.Dark;
+        x.AccentColor = ThemeFluentAccentColor.Purple;
+    }))
 
-    <HeadOutlet @rendermode="InteractiveServer"/>
+    <link
+        href=@Assets["_content/MudBlazor/MudBlazor.min.css"]
+        rel="stylesheet" />
+    <ImportMap />
+
+    <link
+        rel="stylesheet"
+        href="app.css" />
+    <link
+        rel="stylesheet"
+        href="HomeHub.Blazor.styles.css" />
+    <link
+        rel="stylesheet"
+        href="custom-devexpress-theme.css" />
+    @DxResourceManager.RegisterScripts()
+
+    <HeadOutlet @rendermode="RenderModeForPage" />
 </head>
 
 <body>
-    <Routes @rendermode="InteractiveServer"/>
+    <Routes @rendermode="RenderModeForPage" />
+    <ReconnectModal />
     <script src="_framework/blazor.web.js"></script>
+    <script src=@Assets["_content/MudBlazor/MudBlazor.min.js"]></script>
 </body>
 
 </html>
 
-@code
- 
-{
+@code {
 
-    
-// Całkowicie pusty - bez logiki renderowania
+    [CascadingParameter]
+    public HttpContext HttpContext { get; set; } = default!;
+
+    IComponentRenderMode? RenderModeForPage => HttpContext.Request.Path.StartsWithSegments("/Account") ? null : new InteractiveServerRenderMode();
 
 }

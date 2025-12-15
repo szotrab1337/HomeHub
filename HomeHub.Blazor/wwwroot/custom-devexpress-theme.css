@@ -167,20 +167,6 @@
     color: var(--palette-text-primary) !important;
 }
 
-/* MudBlazor Components - ensure consistency */
-.mud-paper {
-    background-color: var(--palette-surface);
-}
-
-.mud-drawer {
-    background-color: var(--palette-drawer-background);
-}
-
-.mud-appbar {
-    background-color: var(--palette-appbar-background);
-    backdrop-filter: blur(10px);
-}
-
 /* Scrollbars - unified style */
 ::-webkit-scrollbar {
     width: 8px;

@@ -1,6 +1,9 @@
 ﻿@page "/Admin/Users"
 @using HomeHub.Application.Dtos.Users
 @using HomeHub.Application.Interfaces
+@using HomeHub.Blazor.Components.Admin.Models
+@using HomeHub.Blazor.Components.Admin.Shared
+@using HomeHub.Blazor.Mappers
 @using Microsoft.AspNetCore.Authorization
 @implements IDisposable
 
@@ -9,8 +12,7 @@
 @inject IUserManagementService UserManagementService
 
 <MudContainer
-    MaxWidth="MaxWidth.Large"
-    Class="">
+    MaxWidth="MaxWidth.Large">
     <PageHeader
         Title="Lista użytkowników">
         <Actions>
@@ -32,19 +34,20 @@
     }
 
     <MudPaper
-        Class="p-3 "
-        Elevation="3">
+        Class="p-3" Outlined="true">
         <MudDataGrid
-            T="UserDto"
+            T="UserModel"
             Items="@UsersList"
             Loading="@(!IsDataLoaded)"
             Bordered="true"
             Elevation="0"
+            RowClick="OnRowClick"
             ColumnsPanelReordering="true"
             DragDropColumnReordering="true"
             SortMode="SortMode.Multiple"
             ShowMenuIcon="true"
             Hideable="true"
+            SelectOnRowClick="true"
             Filterable="true"
             QuickFilter="@QuickFilter"
             Groupable="true"
@@ -53,7 +56,7 @@
             <ToolBarContent>
                 <MudTextField
                     Style="max-width: 300px;"
-                    @bind-Value="_searchString"
+                    @bind-Value="SearchString"
                     Placeholder="Wyszukaj..."
                     Adornment="Adornment.Start"
                     Immediate="true"
@@ -71,20 +74,36 @@
                 <PropertyColumn
                     Property="x => x.FullName"
                     Title="Imię i nazwisko" />
-                <TemplateColumn Title="Status" GroupBy="x => x.IsActive">
+                <PropertyColumn 
+                    Property="x => x.IsActive" 
+                    Title="Konto">
                     <CellTemplate>
                         <MudChip
                             T="string"
                             Color="@(context.Item.IsActive ? Color.Success : Color.Error)"
-                            Size="Size.Small">
-                            @(context.Item.IsActive ? "Aktywny" : "Nieaktywny")
+                            Size="Size.Small"
+                            Variant="Variant.Filled">
+                            @(context.Item.IsActive ? "Aktywne" : "Nieaktywne")
                         </MudChip>
                     </CellTemplate>
-                </TemplateColumn>
+                </PropertyColumn>
+                <PropertyColumn 
+                    Property="x => x.IsLockedOut" 
+                    Title="Logowanie">
+                    <CellTemplate>
+                        <MudChip
+                            T="string"
+                            Variant="Variant.Filled"
+                            Color="@(!context.Item.IsLockedOut ? Color.Success : Color.Error)"
+                            Size="Size.Small">
+                            @(!context.Item.IsLockedOut ? "Dozwolone" : "Zablokowane")
+                        </MudChip>
+                    </CellTemplate>
+                </PropertyColumn>
             </Columns>
             <PagerContent>
                 <MudDataGridPager
-                    T="UserDto"
+                    T="UserModel"
                     AllItemsText="Pokaż wszystkie"
                     RowsPerPageString="Ilość wierszy na stronie:" />
             </PagerContent>
@@ -92,14 +111,18 @@
     </MudPaper>
 </MudContainer>
 
+<UserDetailsDrawer
+    Open="@_drawerOpen"
+    User="@_selectedUser" />
+
+
 @code {
 
-    public IGrid? Grid { get; set; }
-    public List<UserDto>? UsersList { get; set; }
-    public bool IsDataLoaded { get; set; }
-    public string? SearchText { get; set; }
-
-    private string _searchString = string.Empty;
+    private List<UserModel>? UsersList { get; set; }
+    private bool IsDataLoaded { get; set; }
+    private string SearchString { get; set; } = string.Empty;
+    private bool _drawerOpen;
+    private UserModel? _selectedUser;
 
     protected override async Task OnInitializedAsync()
     {
@@ -107,38 +130,46 @@
         await base.OnInitializedAsync();
     }
 
-    private Func<UserDto, bool> QuickFilter => x =>
+    private Func<UserModel, bool> QuickFilter => x =>
     {
-        if (string.IsNullOrWhiteSpace(_searchString))
+        if (string.IsNullOrWhiteSpace(SearchString))
         {
             return true;
         }
 
-        if (x.Id.ToString().Contains(_searchString, StringComparison.OrdinalIgnoreCase))
+        if (x.Id.ToString().Contains(SearchString, StringComparison.OrdinalIgnoreCase))
         {
             return true;
         }
 
-        if (x.UserName.Contains(_searchString, StringComparison.OrdinalIgnoreCase))
+        if (x.UserName.Contains(SearchString, StringComparison.OrdinalIgnoreCase))
         {
             return true;
         }
 
-        if (x.Name.Contains(_searchString, StringComparison.OrdinalIgnoreCase))
+        if (x.Name.Contains(SearchString, StringComparison.OrdinalIgnoreCase))
         {
             return true;
         }
 
-        if (x.Surname.Contains(_searchString, StringComparison.OrdinalIgnoreCase))
+        if (x.Surname.Contains(SearchString, StringComparison.OrdinalIgnoreCase))
             return true;
 
         return false;
     };
 
+    private void OnRowClick(DataGridRowClickEventArgs<UserModel> args)
+    {
+        var user = args.Item;
+        
+        _selectedUser = user;
+        _drawerOpen = true;
+    }
+
     async Task LoadGridDataAsync()
     {
         IsDataLoaded = false;
-        UsersList = await UserManagementService.GetAllUsersAsync();
+        UsersList = (await UserManagementService.GetAllUsersAsync()).ToUserModels();
         IsDataLoaded = true;
     }
 

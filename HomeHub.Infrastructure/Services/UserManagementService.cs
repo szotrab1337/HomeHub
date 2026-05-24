@@ -9,14 +9,12 @@ namespace HomeHub.Infrastructure.Services
 {
     public class UserManagementService(
         UserManager<ApplicationUser> userManager,
-        IUserStore<ApplicationUser> userStore,
         ILogger<UserManagementService> logger) : IUserManagementService
     {
         private readonly ILogger<UserManagementService> _logger = logger;
         private readonly UserManager<ApplicationUser> _userManager = userManager;
-        private readonly IUserStore<ApplicationUser> _userStore = userStore;
 
-        public async Task<List<UserDto>> GetAllUsersAsync()
+        public async Task<List<UserDto>> GetAllUsers()
         {
             var users = await _userManager.Users.OrderBy(u => u.UserName).ToListAsync();
 
@@ -36,6 +34,29 @@ namespace HomeHub.Infrastructure.Services
             }
 
             return userDtos;
+        }
+
+        //TODO: dodać lepsze zwracanie błędów i logowanie ich na UI
+        public async Task<bool> CreateUser(string userName, string password, string name, string surname)
+        {
+            var user = new ApplicationUser
+            {
+                Name = name,
+                Surname = surname,
+                UserName = userName
+            };
+
+            var result = await _userManager.CreateAsync(user, password);
+
+            if (!result.Succeeded)
+            {
+                var errors = string.Join(", ", result.Errors.Select(e => e.Description));
+                _logger.LogWarning("Failed to create user '{UserName}': {Errors}", userName, errors);
+                return false;
+            }
+
+            _logger.LogInformation("User '{UserName}' created successfully.", userName);
+            return true;
         }
     }
 }

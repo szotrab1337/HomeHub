@@ -1,0 +1,17 @@
+/* Nadaje zaokrąglenie całej tabeli */
+::deep(.dxbl-grid-table) {
+    border-radius: 10rem;
+    overflow: hidden; /* musi być, żeby wiersze nie wychodziły poza border */
+}
+
+/* Ostatni widoczny wiersz - usuwa tło pustych komórek */
+::deep(.dxbl-grid-table tr:last-child .dxbl-grid-empty-cell),
+::deep(.dxbl-grid-table tr[dxbl-bottom-virtual-spacer-element]) {
+    background-color: transparent !important;
+}
+
+/* Jeśli hover/selection dodaje tło inline, nadpisz */
+::deep(.dxbl-grid-row-hover-enabled tr:last-child:hover td),
+::deep(.dxbl-grid-row-focused tr:last-child) {
+    background-color: inherit !important;
+}

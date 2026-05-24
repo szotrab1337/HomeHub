@@ -69,6 +69,7 @@ namespace HomeHub.Infrastructure.Services
             _logger.LogInformation("User logged out.");
         }
 
+        //TODO: do usunięcia raczej, logika znajduje się już w UserManagementService
         public async Task<RegisterResult> RegisterAsync(
             string userName,
             string password,

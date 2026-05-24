@@ -1,3 +1,10 @@
 h1:focus {
     outline: none;
 }
+
+.mud-dialog-actions {
+    margin-top: 10px !important;
+    padding-left: 24px !important;
+    padding-right: 24px !important;
+    padding-bottom: 18px !important;
+}

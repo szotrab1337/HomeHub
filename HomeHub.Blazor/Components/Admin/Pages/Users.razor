@@ -1,24 +1,54 @@
 ﻿@page "/Admin/Users"
-@using HomeHub.Application.Dtos.Users
 @using HomeHub.Application.Interfaces
 @using HomeHub.Blazor.Components.Admin.Models
 @using HomeHub.Blazor.Components.Admin.Shared
+@using HomeHub.Blazor.Components.Shared
 @using HomeHub.Blazor.Mappers
 @using Microsoft.AspNetCore.Authorization
+@using IDialogService = MudBlazor.IDialogService
 @implements IDisposable
 
 @attribute [Authorize]
 
 @inject IUserManagementService UserManagementService
+@inject IDialogService DialogService
 
 <MudContainer
     MaxWidth="MaxWidth.Large">
     <PageHeader
         Title="Lista użytkowników">
         <Actions>
+            <MudIconButton
+                Icon="@Icons.Material.Filled.Refresh"
+                Size="Size.Small"
+                OnClick="@(LoadUsers)" />
+
+            <MudIconButton
+                Icon="@Icons.Material.Filled.ViewColumn"
+                Size="Size.Small"
+                OnClick="@(OnColumnChooserItemClick)" />
+
+            <MudTextField
+                InputType="InputType.Search"
+                AdornmentIcon="@Icons.Material.Filled.Search"
+                Class="p-0 m-0"
+                Margin="Margin.Dense"
+                Immediate="true"
+                Adornment="Adornment.Start"
+                Variant="Variant.Outlined"
+                @bind-Value="SearchString"
+                Placeholder="Wyszukaj..."></MudTextField>
+
+            <MudDivider
+                Vertical="true"
+                Class="mr-1 ml-1"
+                FlexItem="true"></MudDivider>
+
             <MudButton
                 Variant="Variant.Filled"
                 Color="Color.Primary"
+                Size="Size.Medium"
+                OnClick="@(OpenCreateUserDialog)"
                 StartIcon="@Icons.Material.Filled.Add"
                 Disabled="@(!IsDataLoaded)">
                 Dodaj
@@ -28,93 +58,88 @@
 
     @if (!IsDataLoaded)
     {
-        <MudProgressLinear
+        <MudProgressCircular
             Indeterminate="true"
             Class="mb-3" />
     }
 
-    <MudPaper
-        Class="p-3" Outlined="true">
-        <MudDataGrid
-            T="UserModel"
-            Items="@UsersList"
-            Loading="@(!IsDataLoaded)"
-            Bordered="true"
-            Elevation="0"
-            RowClick="OnRowClick"
-            ColumnsPanelReordering="true"
-            DragDropColumnReordering="true"
-            SortMode="SortMode.Multiple"
-            ShowMenuIcon="true"
-            Hideable="true"
-            SelectOnRowClick="true"
-            Filterable="true"
-            QuickFilter="@QuickFilter"
-            Groupable="true"
-            Dense="true"
-            Hover="true">
-            <ToolBarContent>
-                <MudTextField
-                    Style="max-width: 300px;"
-                    @bind-Value="SearchString"
-                    Placeholder="Wyszukaj..."
-                    Adornment="Adornment.Start"
-                    Immediate="true"
-                    AdornmentIcon="@Icons.Material.Filled.Search"
-                    IconSize="Size.Medium"
-                    Class="mt-0"></MudTextField>
-            </ToolBarContent>
+    <DxLoadingPanel
+        Visible="@(!IsDataLoaded)"
+        IsContentBlocked="true"
+        IsContentVisible="false"
+        IndicatorVisible="true"
+        IndicatorAreaVisible="true"
+        ZIndex="101"
+        Text="Loading...">
+        <DxGrid
+            @ref="Grid"
+            Data="UsersList"
+            KeyFieldName="Id"
+            RowClick="@OnRowClick"
+            SearchText="@SearchString"
+            EditMode="GridEditMode.PopupEditForm"
+            PageSize="10"
+            PagerPosition="GridPagerPosition.Bottom"
+            PageSizeSelectorVisible="true"
+            PageSizeSelectorItems="@([10, 25, 50, 100])"
+            PageSizeSelectorAllRowsItemVisible="true"
+            PagerSwitchToInputBoxButtonCount="10"
+            PagerVisibleNumericButtonCount="10"
+            PopupEditFormCssClass="pw-800"
+            SelectionMode="GridSelectionMode.Single"
+            ColumnResizeMode="GridColumnResizeMode.NextColumn"
+            FilterMenuButtonDisplayMode="GridFilterMenuButtonDisplayMode.Always"
+            TextWrapEnabled="false"
+            ShowAllRows="true"
+            AllowSelectRowByClick="true"
+            HighlightRowOnHover="true">
             <Columns>
-                <PropertyColumn
-                    Property="x => x.Id"
-                    Title="Id" />
-                <PropertyColumn
-                    Property="x => x.UserName"
-                    Title="Nazwa użytkownika" />
-                <PropertyColumn
-                    Property="x => x.FullName"
-                    Title="Imię i nazwisko" />
-                <PropertyColumn 
-                    Property="x => x.IsActive" 
-                    Title="Konto">
-                    <CellTemplate>
+                <DxGridDataColumn
+                    FieldName="Id"
+                    TextAlignment="GridTextAlignment.Center"
+                    Width="80px">
+                </DxGridDataColumn>
+                <DxGridDataColumn
+                    FieldName="UserName"
+                    Caption="Nazwa użytkownika" />
+                <DxGridDataColumn
+                    FieldName="FullName"
+                    Caption="Imię i nazwisko" />
+                <DxGridDataColumn
+                    FieldName="AccountStatus"
+                    Caption="Konto">
+                    <CellDisplayTemplate>
                         <MudChip
                             T="string"
-                            Color="@(context.Item.IsActive ? Color.Success : Color.Error)"
+                            Color="@((context.DataItem as UserModel)!.IsActive ? Color.Success : Color.Error)"
                             Size="Size.Small"
                             Variant="Variant.Filled">
-                            @(context.Item.IsActive ? "Aktywne" : "Nieaktywne")
+                            @(context.Value as string)
                         </MudChip>
-                    </CellTemplate>
-                </PropertyColumn>
-                <PropertyColumn 
-                    Property="x => x.IsLockedOut" 
-                    Title="Logowanie">
-                    <CellTemplate>
+                    </CellDisplayTemplate>
+                </DxGridDataColumn>
+                <DxGridDataColumn
+                    FieldName="LoginStatus"
+                    Caption="Logowanie">
+                    <CellDisplayTemplate>
                         <MudChip
                             T="string"
-                            Variant="Variant.Filled"
-                            Color="@(!context.Item.IsLockedOut ? Color.Success : Color.Error)"
-                            Size="Size.Small">
-                            @(!context.Item.IsLockedOut ? "Dozwolone" : "Zablokowane")
+                            Color="@((context.DataItem as UserModel)!.IsLockedOut ? Color.Error : Color.Success)"
+                            Size="Size.Small"
+                            Variant="Variant.Filled">
+                            @(context.Value as string)
                         </MudChip>
-                    </CellTemplate>
-                </PropertyColumn>
+                    </CellDisplayTemplate>
+                </DxGridDataColumn>
             </Columns>
-            <PagerContent>
-                <MudDataGridPager
-                    T="UserModel"
-                    AllItemsText="Pokaż wszystkie"
-                    RowsPerPageString="Ilość wierszy na stronie:" />
-            </PagerContent>
-        </MudDataGrid>
-    </MudPaper>
+        </DxGrid>
+    </DxLoadingPanel>
+
 </MudContainer>
 
 <UserDetailsDrawer
     Open="@_drawerOpen"
     User="@_selectedUser" />
-
 
 @code {
 
@@ -123,54 +148,57 @@
     private string SearchString { get; set; } = string.Empty;
     private bool _drawerOpen;
     private UserModel? _selectedUser;
+    private IGrid? Grid { get; set; }
 
     protected override async Task OnInitializedAsync()
     {
-        await LoadGridDataAsync();
+        await LoadUsers();
         await base.OnInitializedAsync();
     }
 
-    private Func<UserModel, bool> QuickFilter => x =>
+    private void OnColumnChooserItemClick()
     {
-        if (string.IsNullOrWhiteSpace(SearchString))
-        {
-            return true;
-        }
+        Grid!.ShowColumnChooser();
+    }
 
-        if (x.Id.ToString().Contains(SearchString, StringComparison.OrdinalIgnoreCase))
-        {
-            return true;
-        }
-
-        if (x.UserName.Contains(SearchString, StringComparison.OrdinalIgnoreCase))
-        {
-            return true;
-        }
-
-        if (x.Name.Contains(SearchString, StringComparison.OrdinalIgnoreCase))
-        {
-            return true;
-        }
-
-        if (x.Surname.Contains(SearchString, StringComparison.OrdinalIgnoreCase))
-            return true;
-
-        return false;
-    };
-
-    private void OnRowClick(DataGridRowClickEventArgs<UserModel> args)
+    private void OnRowClick(GridRowClickEventArgs args)
     {
-        var user = args.Item;
-        
+        var user = (UserModel)Grid!.GetDataItem(args.VisibleIndex);
+
         _selectedUser = user;
         _drawerOpen = true;
     }
 
-    async Task LoadGridDataAsync()
+    async Task LoadUsers()
     {
         IsDataLoaded = false;
-        UsersList = (await UserManagementService.GetAllUsersAsync()).ToUserModels();
+        UsersList = (await UserManagementService.GetAllUsers()).ToUserModels();
+        StateHasChanged();
         IsDataLoaded = true;
+    }
+
+    private async Task OpenCreateUserDialog()
+    {
+        _drawerOpen = false;
+        var options = new DialogOptions
+        {
+            CloseOnEscapeKey = true,
+            MaxWidth = MaxWidth.Small,
+            FullWidth = true,
+            BackdropClick = false,
+            CloseButton = true
+        };
+
+        var dialog = await DialogService.ShowAsync<CreateUserDialog>(
+            "Nowy użytkownik",
+            options);
+
+        var result = await dialog.Result;
+
+        if (result?.Canceled == false)
+        {
+            await LoadUsers();
+        }
     }
 
     public void Dispose()

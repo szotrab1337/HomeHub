@@ -11,5 +11,7 @@
         public IReadOnlyList<string> Claims { get; init; } = [];
 
         public string FullName => $"{Name} {Surname}";
+        public string AccountStatus => IsActive ? "Aktywne" : "Wyłączone";
+        public string LoginStatus => IsLockedOut ? "Zablokowane" : "Dozwolone";
     }
 }

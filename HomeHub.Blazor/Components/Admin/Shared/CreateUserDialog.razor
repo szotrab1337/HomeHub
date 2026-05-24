@@ -1,0 +1,96 @@
+﻿@using HomeHub.Application.Interfaces
+@using HomeHub.Blazor.Components.Admin.Models
+@inject IUserManagementService UserManagementService
+@inject ISnackbar Snackbar
+
+<MudDialog>
+    <DialogContent>
+        <MudForm
+            @ref="_form"
+            Model="_model">
+            <MudTextField
+                Label="Nazwa użytkownika"
+                @bind-Value="_model.UserName"
+                Variant="Variant.Outlined"
+                Required="true"
+                For="@(() => _model.UserName)" />
+
+            <MudTextField
+                Label="Imię"
+                Variant="Variant.Outlined"
+                @bind-Value="_model.Name"
+                Required="true"
+                For="@(() => _model.Name)" />
+
+            <MudTextField
+                Label="Nazwisko"
+                Variant="Variant.Outlined"
+                @bind-Value="_model.Surname"
+                Required="true"
+                For="@(() => _model.Surname)" />
+
+            <MudTextField
+                Label="Hasło"
+                Variant="Variant.Outlined"
+                InputType="InputType.Password"
+                @bind-Value="_model.Password"
+                Required="true"
+                For="@(() => _model.Password)" />
+
+            <MudTextField
+                Label="Powtórz hasło"
+                Variant="Variant.Outlined"
+                InputType="InputType.Password"
+                @bind-Value="_model.ConfirmPassword"
+                Required="true"
+                For="@(() => _model.ConfirmPassword)" />
+        </MudForm>
+    </DialogContent>
+
+    <DialogActions>
+        <MudButton
+            OnClick="@(Submit)"
+            Color="Color.Primary"
+            FullWidth="true"
+            Style="padding-right:20px !important;"
+            Variant="Variant.Filled">
+            Zapisz
+        </MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    private MudForm? _form;
+    private readonly CreateUserModel _model = new();
+
+    [CascadingParameter]
+    private IMudDialogInstance MudDialog { get; set; } = default!;
+
+    private async Task Submit()
+    {
+        await _form!.ValidateAsync();
+
+        if (!_form.IsValid)
+        {
+            return;
+        }
+
+        var result = await UserManagementService.CreateUser(
+            _model.UserName,
+            _model.Password,
+            _model.Name,
+            _model.Surname);
+
+        if (result)
+        {
+            Snackbar.Add("Użytkownik został pomyślnie utworzony", Severity.Success);
+        }
+        else
+        {
+            Snackbar.Add("Nie udało się utworzyć użytkownika. Sprawdź logi aplikacji", Severity.Error);
+        }
+
+        MudDialog.Close(DialogResult.Ok(result));
+    }
+
+}

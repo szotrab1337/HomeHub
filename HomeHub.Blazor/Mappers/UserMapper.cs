@@ -7,7 +7,7 @@ namespace HomeHub.Blazor.Mappers
     {
         public static List<UserModel> ToUserModels(this IEnumerable<UserDto> dtos)
         {
-            return dtos.Select(ToUserModel).ToList();
+            return [..dtos.Select(ToUserModel)];
         }
 
         public static UserModel ToUserModel(this UserDto dto)

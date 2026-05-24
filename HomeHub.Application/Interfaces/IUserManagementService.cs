@@ -4,6 +4,7 @@ namespace HomeHub.Application.Interfaces
 {
     public interface IUserManagementService
     {
-        Task<List<UserDto>> GetAllUsersAsync();
+        Task<List<UserDto>> GetAllUsers();
+        Task<bool> CreateUser(string userName, string password, string name, string surname);
     }
 }

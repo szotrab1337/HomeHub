@@ -21,7 +21,7 @@
                     Icon="@Icons.Material.Filled.Menu"
                     Color="Color.Inherit"
                     Edge="Edge.Start"
-                    OnClick="@(() => DrawerToggle())" />
+                    OnClick="@(DrawerToggle)" />
                 <MudText
                     Typo="Typo.h5"
                     Class="ml-3">HomeHub
@@ -34,6 +34,7 @@
                     <ActivatorContent>
                         <MudChip
                             T="string"
+                            OnClick="@context.ToggleAsync"
                             Icon="@Icons.Material.Filled.AccountCircle"
                             Color="Color.Primary"
                             Variant="Variant.Outlined"
@@ -129,8 +130,9 @@
                             Icon="@Icons.Material.Filled.Settings"
                             Href="/settings">Ustawienia
                         </MudMenuItem>
+                        @* TODO: dodać wyświetlać na podstawie uprawnień *@
                         @* @if (_currentUser?.Claims.Contains(Claims.CanViewUsers)) *@
-                        @if (1 == 1)
+                        @if (true)
                         {
                             <MudDivider Class="my-2" />
                             <MudMenuItem
